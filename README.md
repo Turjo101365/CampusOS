@@ -12,7 +12,7 @@
 | **Docs** | [docs/](docs) |
 | **Repository** | https://github.com/Turjo101365/campusos |
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -32,6 +32,17 @@ flowchart LR
   P -->|"user confirms"| API
   API --> DB[("MySQL via Prisma")]
 ```
+
+## Screenshots
+
+Every page, one picture each. Captured from a local run with the repository’s own seed data (`database/seed/`).
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/overview.webp" alt="Overview"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/schedule.webp" alt="Schedule"><br><sub><b>Schedule</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/rooms.webp" alt="Rooms"><br><sub><b>Rooms</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/events.webp" alt="Events"><br><sub><b>Events</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/assignments.webp" alt="Assignments"><br><sub><b>Assignments</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/announcements.webp" alt="Announcements"><br><sub><b>Announcements</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/notifications.webp" alt="Notifications"><br><sub><b>Notifications</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ai-assistant.webp" alt="AI assistant"><br><sub><b>AI assistant</b></sub></td></tr>
+</table>
 
 ## Limitations
 
