@@ -1,3 +1,59 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="CampusOS: Campus operations with an assistant that asks before it acts." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+**An AI-powered campus operations platform.** CampusOS unifies schedules, rooms, assignments, events and announcements behind a typed API, with a Gemini-powered assistant that can read everything but only proposes changes — every booking, registration or status update needs the user’s confirmation.
+
+![Next.js: TypeScript](https://img.shields.io/badge/Next.js-TypeScript-1F1214?logo=nextdotjs) ![Express: API](https://img.shields.io/badge/Express-API-1F1214?logo=express) ![Prisma: MySQL](https://img.shields.io/badge/Prisma-MySQL-1F1214?logo=prisma) ![Gemini: assistant](https://img.shields.io/badge/Gemini-assistant-1F1214?logo=googlegemini) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1F1214)](LICENSE)
+
+|  |  |
+| --- | --- |
+| **Docs** | [docs/](docs) |
+| **Repository** | https://github.com/Turjo101365/campusos |
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Room bookings, deadlines and events live in separate places, and chat assistants that change data on their own are risky.
+- **What we built.** An npm-workspace monorepo: Express + TypeScript API, Prisma + MySQL, and a Next.js front end.
+- **How we use AI.** Five read tools call the same services as the REST API; three proposal-only tools return a draft that the user must confirm.
+- **Where it stands.** Runs locally with Docker Compose; the rest of the app works without a Gemini key.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U["User"] --> F["Next.js UI"]
+  F --> API["Express API<br/>route → validation → service"]
+  AI["Gemini assistant"] -->|"read tools"| API
+  AI -->|"proposal tools"| P["Draft action"]
+  P -->|"user confirms"| API
+  API --> DB[("MySQL via Prisma")]
+```
+
+## Limitations
+
+- Local authentication uses an `x-user-id` header for development.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Contributor | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+Released under the [MIT licence](LICENSE).
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # CampusOS
 
 CampusOS is an AI-powered campus operations platform that unifies schedules, rooms, assignments, events, and announcements behind a typed API and a confirmation-gated Gemini-powered assistant.
@@ -136,3 +192,9 @@ Errors use the same top-level shape with `success: false`, `data: null`, and a s
 ## License
 
 See [LICENSE](LICENSE).
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
