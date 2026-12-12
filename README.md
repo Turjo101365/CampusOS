@@ -12,7 +12,7 @@
 | **Docs** | [docs/](docs) |
 | **Repository** | https://github.com/Turjo101365/campusos |
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team) · [Full documentation](docs/DOCUMENTATION.md)
 
 ## In 30 seconds
 
@@ -33,6 +33,14 @@ flowchart LR
   API --> DB[("MySQL via Prisma")]
 ```
 
+## What's inside
+
+| For | What they get |
+| --- | --- |
+| Students | Schedule, assignments with deadlines, events with registration, announcements and notifications on one dashboard |
+| Campus staff | Room availability and bookings, event and announcement management, behind one typed API |
+| Everyone | An AI assistant that can answer from all campus data but only proposes bookings, registrations and assignment actions — you confirm each one |
+
 ## Screenshots
 
 Every page, one picture each. Captured from a local run with the repository’s own seed data (`database/seed/`).
@@ -43,6 +51,42 @@ Every page, one picture each. Captured from a local run with the repository’s 
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/assignments.webp" alt="Assignments"><br><sub><b>Assignments</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/announcements.webp" alt="Announcements"><br><sub><b>Announcements</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/notifications.webp" alt="Notifications"><br><sub><b>Notifications</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ai-assistant.webp" alt="AI assistant"><br><sub><b>AI assistant</b></sub></td></tr>
 </table>
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS, Radix (shadcn-style) components |
+| Backend | Express, TypeScript, zod validation, helmet, node-cron; route → controller → service layers |
+| Data | MySQL (Docker), Prisma schema, migrations and seed fixtures |
+| AI | Gemini (default `gemini-2.0-flash`) through the OpenAI-compatible chat API; read tools and proposal-only tools |
+| Tooling | npm workspaces, Docker Compose, backend and frontend test suites |
+
+## Quick start
+
+```bash
+cp .env.example .env               # GEMINI_API_KEY is optional
+npm install
+docker compose up -d mysql
+npm run db:generate && npm run db:migrate && npm run db:seed
+npm run dev                        # UI http://localhost:3000 · API http://localhost:4000
+```
+
+## Project structure
+
+```text
+backend/
+├── modules/      announcements, assignments, events, notifications, rooms, schedule, users
+├── ai/           Gemini agent, tools, action proposals, chat memory
+└── app.ts        Express app (middleware, routes, /health)
+frontend/
+├── app/          Next.js pages
+├── features/     campus dashboard, AI assistant, notifications
+└── components/   UI components
+database/         Prisma schema, migrations, seed data
+docs/             architecture, database, API and AI design notes
+tests/            backend and frontend tests
+```
 
 ## Limitations
 
@@ -58,153 +102,9 @@ Every page, one picture each. Captured from a local run with the repository’s 
 
 Released under the [MIT licence](LICENSE).
 
-## Full technical documentation
+## Acknowledgements
 
-The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
-
-<details>
-<summary><b>Open the full documentation</b></summary>
-
-# CampusOS
-
-CampusOS is an AI-powered campus operations platform that unifies schedules, rooms, assignments, events, and announcements behind a typed API and a confirmation-gated Gemini-powered assistant.
-
-## Architecture
-
-This repository is an npm workspace with strict runtime boundaries:
-
-```text
-.
-├── backend/            Express + TypeScript API, service layer, and AI orchestration
-├── database/           Prisma schema, migrations, seed fixtures, and seed runner
-├── docs/               Architecture, database, API, and AI design decisions
-├── frontend/           Next.js + TypeScript + Tailwind + Shadcn-style UI
-└── tests/              Backend and frontend verification suites
-```
-
-Backend feature dependencies point inward:
-
-```text
-HTTP route → validation → controller → service → model/repository → Prisma → MySQL
-                                      ↑
-Gemini agent → function tool ─────────┘
-```
-
-The AI layer cannot import the database client. Five read tools call the same query services used by the REST API. Three proposal-only tools can prepare a room booking, event registration, or assignment status change, but only an explicit user confirmation invokes the corresponding REST mutation.
-
-## Operational actions
-
-The assistant supports three confirmation-gated actions:
-
-- Book an available room.
-- Register the current user for an event.
-- Update the current student's assignment status.
-
-Each mutation resolves the authenticated actor, enforces role and ownership rules, rechecks domain conflicts, writes through the service/model boundary, and returns a structured `CONFIRMED` receipt. The local `x-user-id` identity mechanism is development-only; use verified authentication in production.
-
-## Prerequisites
-
-- Node.js 20+
-- npm 10+
-- Docker Desktop or another Docker Compose runtime
-- A Gemini API key for the AI assistant (the rest of the application works without one)
-
-## Local setup
-
-1. Copy the environment template:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   On PowerShell:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-2. Install workspace dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start MySQL and wait for its health check:
-
-   ```bash
-   docker compose up -d mysql
-   docker compose ps
-   ```
-
-4. Generate the Prisma client, apply migrations, and load demo data:
-
-   ```bash
-   npm run db:generate
-   npm run db:migrate
-   npm run db:seed
-   ```
-
-5. Start the frontend and backend together:
-
-   ```bash
-   npm run dev
-   ```
-
-Open the dashboard at [http://localhost:3000](http://localhost:3000). The API listens at `http://localhost:4000`; its health endpoint is `GET /health`.
-
-## Environment variables
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `DATABASE_URL` | Prisma MySQL connection string | Docker Compose credentials |
-| `BACKEND_PORT` | Express listen port | `4000` |
-| `FRONTEND_URL` | Allowed browser origin | `http://localhost:3000` |
-| `NEXT_PUBLIC_API_URL` | Browser-visible API base URL | `http://localhost:4000/api/v1` |
-| `GEMINI_API_KEY` | Enables the AI assistant | empty |
-| `GEMINI_MODEL` | Gemini model ID (via the OpenAI-compatible Chat Completions endpoint) | `gemini-2.0-flash` |
-| `DEV_USER_ID` | Local request identity fallback | `20-40532` |
-
-Never commit `.env` or API keys. Production deployments should replace the development identity header with a verified identity provider.
-
-## Commands
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Run both workspaces in watch mode |
-| `npm run build` | Build the API and Next.js application |
-| `npm run typecheck` | Type-check both workspaces |
-| `npm test` | Run backend and frontend tests |
-| `npm run db:migrate` | Create/apply a development Prisma migration |
-| `npm run db:seed` | Reset and load deterministic hackathon fixtures |
-| `npm run db:studio` | Open Prisma Studio |
-
-## Documentation
-
-- [Architecture](docs/architecture.md)
-- [Database design](docs/database-design.md)
-- [API documentation](docs/api-documentation.md)
-- [AI agent design](docs/ai-agent-design.md)
-- [Sample evaluation queries](docs/sample-queries.md)
-
-## API conventions
-
-Successful responses use one envelope:
-
-```json
-{
-  "success": true,
-  "data": {},
-  "message": "Operation successful"
-}
-```
-
-Errors use the same top-level shape with `success: false`, `data: null`, and a stable `error.code`. See [API documentation](docs/api-documentation.md) for routes and examples.
-
-## License
-
-See [LICENSE](LICENSE).
-
-</details>
+The assistant runs on Google Gemini through its OpenAI-compatible endpoint.
 
 ---
 
