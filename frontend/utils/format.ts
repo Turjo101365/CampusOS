@@ -24,3 +24,11 @@ export function isoToLocalInput(value: string | null | undefined): string {
 export function localInputToIso(value: string): string {
   return `${value}:00.000Z`;
 }
+
+/**
+ * Dates of classes, events, bookings and deadlines hold the campus clock (Asia/Dhaka, UTC+6) in their UTC fields.
+ * This is the current time in the same form, to compare them with.
+ */
+export function campusNow(now: Date = new Date()): Date {
+  return new Date(now.getTime() + 6 * 60 * 60 * 1000);
+}

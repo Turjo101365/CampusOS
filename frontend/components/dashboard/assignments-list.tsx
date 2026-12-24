@@ -4,6 +4,7 @@ import { Check, CheckCircle2, Clock3, Loader2, Pencil, Play, Plus, Trash2 } from
 import { useState } from "react";
 import { api, ApiClientError } from "../../services/api";
 import type { Assignment } from "../../types/api";
+import { assignmentState } from "../../utils/assignments";
 import { formatDateTime } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
@@ -81,7 +82,7 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
         <div className="overflow-hidden rounded-lg border bg-card">
           <div className="divide-y">
             {assignments.map((item) => {
-              const status = item.submissions?.[0]?.status ?? "PENDING";
+              const status = assignmentState(item);
               const isUpdating = updatingId === item.id;
 
               return (
@@ -97,6 +98,12 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
                         <Badge className="bg-emerald-50 text-emerald-700">
                           <CheckCircle2 className="mr-1 size-3.5" /> Submitted
                         </Badge>
+                      ) : status === "GRADED" ? (
+                        <Badge className="bg-violet-50 text-violet-700">
+                          <CheckCircle2 className="mr-1 size-3.5" /> Graded
+                        </Badge>
+                      ) : status === "OVERDUE" ? (
+                        <Badge className="bg-red-50 text-red-700">Overdue</Badge>
                       ) : status === "IN_PROGRESS" ? (
                         <Badge className="bg-blue-50 text-blue-700">In Progress</Badge>
                       ) : (
