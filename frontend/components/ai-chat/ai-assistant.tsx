@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Brain, Check, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowUp, Brain, Sparkles } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useAssistant } from "../../features/ai-assistant/useAssistant";
 import { cn } from "../../utils/cn";
@@ -8,6 +8,7 @@ import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { toolLabel, smartRecommendations } from "./toolLabels";
 import { ToolStatusFeed } from "./tool-status-feed";
+import { PendingActionCard } from "./pending-action-card";
 
 const suggestions = ["What classes do I have on Wednesday?", "Book an available lab tomorrow from 2 PM to 4 PM", "Mark my next assignment in progress"];
 
@@ -75,21 +76,12 @@ export function AiAssistant({
                   <p className="whitespace-pre-wrap text-[15px] leading-7 text-foreground">{message.content}</p>
 
                   {message.pendingAction && (
-                    <div className="mt-3 rounded-lg border border-primary/20 bg-accent/50 p-4">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-accent-foreground">
-                        <ShieldCheck className="size-4 text-primary" /> Confirmation required
-                      </div>
-                      <p className="mt-1.5 text-sm text-foreground/90">{message.pendingAction.summary}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Permissions and conflicts are checked again before saving.</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Button size="sm" onClick={() => void confirmAction(message.id, message.pendingAction!)} disabled={confirmingMessageId !== null}>
-                          <Check className="size-4" />{confirmingMessageId === message.id ? "Confirming…" : "Confirm action"}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => cancelAction(message.id)} disabled={confirmingMessageId !== null}>
-                          <X className="size-4" />Cancel
-                        </Button>
-                      </div>
-                    </div>
+                    <PendingActionCard
+                      cancelAction={cancelAction}
+                      confirmAction={confirmAction}
+                      confirmingMessageId={confirmingMessageId}
+                      message={message}
+                    />
                   )}
 
                   {message.actionStatus && (
