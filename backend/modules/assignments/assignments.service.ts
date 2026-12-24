@@ -4,6 +4,7 @@ import { createActionConfirmation } from "../../utils/actionConfirmation.js";
 import { authorizationService } from "../users/authorization.service.js";
 import { assignmentsModel } from "./assignments.model.js";
 import type { AssignmentInput, AssignmentListQuery, AssignmentUpdateInput } from "./assignments.validation.js";
+import { campusNow } from "../../utils/dateTime.js";
 
 const allowedTransitions: Record<AssignmentStatus, readonly AssignmentStatus[]> = {
   PENDING: ["IN_PROGRESS", "SUBMITTED"],
@@ -40,7 +41,7 @@ export const assignmentsService = {
         "INVALID_STATUS_TRANSITION"
       );
     }
-    if (status !== currentStatus && assignment.dueAt <= new Date()) {
+    if (status !== currentStatus && assignment.dueAt <= campusNow()) {
       throw new AppError("The assignment deadline has passed", 409, "ASSIGNMENT_DEADLINE_PASSED");
     }
     const submission = status === currentStatus && existing

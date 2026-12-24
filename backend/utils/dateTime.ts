@@ -11,6 +11,16 @@ const days: DayOfWeek[] = [
   "SATURDAY"
 ];
 
+const CAMPUS_UTC_OFFSET_HOURS = 6;
+
+/**
+ * Bookings, events, deadlines and expiry dates hold the campus clock (Asia/Dhaka) in their UTC fields.
+ * This is the current time in the same form, to compare them with.
+ */
+export function campusNow(now: Date = new Date()): Date {
+  return new Date(now.getTime() + CAMPUS_UTC_OFFSET_HOURS * 60 * 60 * 1000);
+}
+
 export function timeToDate(value: string): Date {
   return new Date(`1970-01-01T${value}:00.000Z`);
 }

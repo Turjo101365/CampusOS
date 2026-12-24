@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/AppError.js";
 import { createActionConfirmation } from "../../utils/actionConfirmation.js";
-import { dayOfWeekForDate, timeForSchedule } from "../../utils/dateTime.js";
+import { campusNow, dayOfWeekForDate, timeForSchedule } from "../../utils/dateTime.js";
 import { roomsModel } from "../rooms/rooms.model.js";
 import { scheduleModel } from "../schedule/schedule.model.js";
 import { authorizationService } from "../users/authorization.service.js";
@@ -43,7 +43,7 @@ export const eventsService = {
     authorizationService.requireSelfOrAdmin(actor, targetExternalUserId);
     await usersService.getById(targetExternalUserId);
     const event = await this.getById(eventId);
-    if (event.status !== "UPCOMING" || event.startsAt <= new Date()) {
+    if (event.status !== "UPCOMING" || event.startsAt <= campusNow()) {
       throw new AppError("Registration is closed", 409, "REGISTRATION_CLOSED");
     }
     if (event._count.registrations >= event.capacity) {

@@ -1,12 +1,13 @@
 import type { DayOfWeek, Prisma } from "@prisma/client";
 import { database } from "../../config/database.js";
-import { combineDateAndTime, timeToDate } from "../../utils/dateTime.js";
+import { campusNow, combineDateAndTime, timeToDate } from "../../utils/dateTime.js";
 import type { AvailabilityQuery, BookingInput, RoomInput, RoomListQuery, RoomUpdateInput } from "./rooms.validation.js";
 
-const roomInclude = {
+/** Built for every query, so that "from now on" does not mean "since the server was started". */
+const roomInclude = () => ({
   features: true,
-  bookings: { where: { endsAt: { gte: new Date() } }, orderBy: { startsAt: "asc" } }
-} satisfies Prisma.RoomInclude;
+  bookings: { where: { endsAt: { gte: campusNow() } }, orderBy: { startsAt: "asc" } }
+}) satisfies Prisma.RoomInclude;
 
 export const roomsModel = {
   findMany(query: RoomListQuery = {}) {
@@ -16,15 +17,15 @@ export const roomsModel = {
         capacity: query.minCapacity ? { gte: query.minCapacity } : undefined,
         features: query.feature ? { some: { name: { equals: query.feature } } } : undefined
       },
-      include: roomInclude,
+      include: roomInclude(),
       orderBy: { number: "asc" }
     });
   },
   findById(id: string) {
-    return database.room.findUnique({ where: { id }, include: roomInclude });
+    return database.room.findUnique({ where: { id }, include: roomInclude() });
   },
   findByNumber(number: string) {
-    return database.room.findUnique({ where: { number: number.toUpperCase() }, include: roomInclude });
+    return database.room.findUnique({ where: { number: number.toUpperCase() }, include: roomInclude() });
   },
   findAvailable(query: AvailabilityQuery, dayOfWeek: DayOfWeek) {
     const startsAt = combineDateAndTime(query.date, query.startTime);
@@ -55,7 +56,7 @@ export const roomsModel = {
         number: input.number.toUpperCase(), type: input.type, capacity: input.capacity, floor: input.floor, status: input.status,
         features: { create: [...new Set(input.features.map((name) => name.toLowerCase()))].map((name) => ({ name })) }
       },
-      include: roomInclude
+      include: roomInclude()
     });
   },
   update(id: string, input: RoomUpdateInput) {
@@ -69,7 +70,7 @@ export const roomsModel = {
             ? { create: [...new Set(input.features.map((name) => name.toLowerCase()))].map((name) => ({ name })) }
             : undefined
         },
-        include: roomInclude
+        include: roomInclude()
       });
     });
   },
@@ -81,7 +82,7 @@ export const roomsModel = {
   },
   findUserBookings(externalUserId: string) {
     return database.roomBooking.findMany({
-      where: { user: { externalId: externalUserId }, endsAt: { gte: new Date() } },
+      where: { user: { externalId: externalUserId }, endsAt: { gte: campusNow() } },
       include: { room: true },
       orderBy: { startsAt: "asc" }
     });

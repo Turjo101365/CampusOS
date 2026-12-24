@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/AppError.js";
 import { createActionConfirmation } from "../../utils/actionConfirmation.js";
-import { combineDateAndTime, dayOfWeekForDate, timeForSchedule } from "../../utils/dateTime.js";
+import { campusNow, combineDateAndTime, dayOfWeekForDate, timeForSchedule } from "../../utils/dateTime.js";
 import { eventsModel } from "../events/events.model.js";
 import { scheduleModel } from "../schedule/schedule.model.js";
 import { authorizationService } from "../users/authorization.service.js";
@@ -32,7 +32,7 @@ export const roomsService = {
     if (room.status !== "AVAILABLE") throw new AppError("Room is not available for booking", 409, "ROOM_UNAVAILABLE");
     const startsAt = combineDateAndTime(input.date, input.startTime);
     const endsAt = combineDateAndTime(input.date, input.endTime);
-    if (startsAt <= new Date()) throw new AppError("Room bookings must start in the future", 409, "BOOKING_IN_PAST");
+    if (startsAt <= campusNow()) throw new AppError("Room bookings must start in the future", 409, "BOOKING_IN_PAST");
     const dayOfWeek = dayOfWeekForDate(startsAt);
     const [bookingConflict, scheduleConflict, eventConflict, userBookingConflict, userScheduleConflict, userEventConflict] = await Promise.all([
       roomsModel.findBookingConflict(room.id, startsAt, endsAt),

@@ -1,5 +1,6 @@
 import type { NotificationSourceType, Prisma } from "@prisma/client";
 import { database } from "../../config/database.js";
+import { campusNow } from "../../utils/dateTime.js";
 
 /** How far ahead of an assignment's due date a reminder is generated. */
 const ASSIGNMENT_DEADLINE_WINDOW_HOURS = 24;
@@ -44,9 +45,10 @@ async function createNotifications(rows: Prisma.NotificationCreateManyInput[]): 
 }
 
 async function checkAssignmentDeadlines(now: Date): Promise<{ checked: number; created: number }> {
-  const windowEnd = addHours(now, ASSIGNMENT_DEADLINE_WINDOW_HOURS);
+  const from = campusNow(now);
+  const windowEnd = addHours(from, ASSIGNMENT_DEADLINE_WINDOW_HOURS);
   const assignments = await database.assignment.findMany({
-    where: { dueAt: { gte: now, lte: windowEnd } },
+    where: { dueAt: { gte: from, lte: windowEnd } },
     include: {
       course: { include: { enrollments: { select: { user: { select: { id: true } } } } } },
       submissions: { select: { userId: true, status: true } }
@@ -81,9 +83,10 @@ async function checkAssignmentDeadlines(now: Date): Promise<{ checked: number; c
 }
 
 async function checkEventsStartingSoon(now: Date): Promise<{ checked: number; created: number }> {
-  const windowEnd = addMinutes(now, EVENT_STARTING_SOON_WINDOW_MINUTES);
+  const from = campusNow(now);
+  const windowEnd = addMinutes(from, EVENT_STARTING_SOON_WINDOW_MINUTES);
   const events = await database.campusEvent.findMany({
-    where: { startsAt: { gte: now, lte: windowEnd }, status: { in: ["UPCOMING", "ACTIVE"] } },
+    where: { startsAt: { gte: from, lte: windowEnd }, status: { in: ["UPCOMING", "ACTIVE"] } },
     include: { registrations: { select: { userId: true } } }
   });
 
@@ -111,9 +114,10 @@ async function checkEventsStartingSoon(now: Date): Promise<{ checked: number; cr
 }
 
 async function checkAnnouncementsExpiring(now: Date): Promise<{ checked: number; created: number }> {
-  const windowEnd = addHours(now, ANNOUNCEMENT_EXPIRING_WINDOW_HOURS);
+  const from = campusNow(now);
+  const windowEnd = addHours(from, ANNOUNCEMENT_EXPIRING_WINDOW_HOURS);
   const announcements = await database.announcement.findMany({
-    where: { expiresAt: { gte: now, lte: windowEnd } }
+    where: { expiresAt: { gte: from, lte: windowEnd } }
   });
   if (!announcements.length) return { checked: 0, created: 0 };
 
