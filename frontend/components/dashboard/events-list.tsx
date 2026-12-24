@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, CheckCircle2, MapPin, Pencil, Plus, Trash2, UserCheck, UserMinus, Users } from "lucide-react";
+import { Calendar, MapPin, Pencil, Plus, Trash2, UserCheck, Users } from "lucide-react";
 import { useState } from "react";
 import { useDelete } from "../../hooks/useDelete";
 import { useFeedback } from "../../hooks/useFeedback";
@@ -13,6 +13,7 @@ import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
 import { EventForm } from "../events/event-form";
+import { EventRegistration } from "../events/event-registration";
 
 type FormState = { mode: "create" } | { mode: "edit"; event: CampusEvent };
 
@@ -69,21 +70,11 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
                 <div className="mt-4 flex items-center justify-between border-t pt-3">
                   <div>
                     {isRegistered ? (
-                      <div className="flex items-center gap-2">
-                        <Badge className="bg-emerald-50 text-emerald-700">
-                          <CheckCircle2 className="mr-1 size-3.5" /> Registered
-                        </Badge>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => void handleCancelRegistration(event)}
-                          disabled={cancellingId !== null}
-                        >
-                          <UserMinus className="size-3.5" />
-                          {cancellingId === event.id ? "Cancelling…" : "Cancel"}
-                        </Button>
-                      </div>
+                      <EventRegistration
+                        cancellingId={cancellingId}
+                        event={event}
+                        handleCancelRegistration={handleCancelRegistration}
+                      />
                     ) : isUpcoming && !isFull ? (
                       <Button
                         type="button"
