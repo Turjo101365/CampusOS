@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { announcementsService } from "../modules/announcements/announcements.service.js";
 import { assignmentsService } from "../modules/assignments/assignments.service.js";
 import { eventsService } from "../modules/events/events.service.js";
@@ -7,31 +6,14 @@ import { scheduleService } from "../modules/schedule/schedule.service.js";
 import { AppError } from "../utils/AppError.js";
 import { createActionProposal } from "./actionProposals.js";
 import { campusNow } from "../utils/dateTime.js";
+import {
+  scheduleArguments,
+  roomArguments,
+  assignmentArguments,
+  eventArguments,
+  announcementArguments,
+} from "./toolArguments.js";
 export { campusTools } from "./toolDefinitions.js";
-
-const scheduleArguments = z.object({
-  userId: z.string().nullable(),
-  day: z.enum(["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]).nullable()
-});
-const roomArguments = z.object({
-  date: z.string().date(),
-  startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  endTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  minCapacity: z.number().int().positive().nullable(),
-  type: z.enum(["CLASSROOM", "LAB", "SEMINAR", "AUDITORIUM", "STUDY"]).nullable(),
-  features: z.array(z.string())
-});
-const assignmentArguments = z.object({
-  userId: z.string().nullable(), from: z.string().datetime().nullable(), dueBefore: z.string().datetime().nullable(),
-  status: z.enum(["PENDING", "IN_PROGRESS", "SUBMITTED", "GRADED"]).nullable()
-});
-const eventArguments = z.object({
-  from: z.string().datetime().nullable(), to: z.string().datetime().nullable(),
-  status: z.enum(["UPCOMING", "ACTIVE", "COMPLETED", "CANCELLED"]).nullable()
-});
-const announcementArguments = z.object({
-  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).nullable(), activeOnly: z.boolean()
-});
 
 export async function executeCampusTool(name: string, rawArguments: unknown, currentUserId: string): Promise<unknown> {
   if (name.startsWith("propose")) return createActionProposal(name, rawArguments);
