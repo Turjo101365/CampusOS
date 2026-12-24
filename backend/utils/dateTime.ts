@@ -42,3 +42,8 @@ export function dayOfWeekForDate(date: Date): DayOfWeek {
 export function timeForSchedule(date: Date): string {
   return date.toISOString().slice(11, 16);
 }
+
+/** "Sep 10, 2:00 PM": a time on the campus clock, for messages to people. */
+export function formatCampusTime(date: Date): string {
+  return date.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+}

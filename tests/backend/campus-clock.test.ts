@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { database } from "../../backend/config/database.js";
 import { roomsModel } from "../../backend/modules/rooms/rooms.model.js";
-import { campusNow } from "../../backend/utils/dateTime.js";
+import { campusNow, formatCampusTime } from "../../backend/utils/dateTime.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -11,6 +11,10 @@ afterEach(() => {
 describe("campus clock", () => {
   it("is six hours ahead of UTC", () => {
     expect(campusNow(new Date("2026-09-09T20:30:00.000Z")).toISOString()).toBe("2026-09-10T02:30:00.000Z");
+  });
+
+  it("is written in a readable form", () => {
+    expect(formatCampusTime(new Date("2026-09-10T14:00:00.000Z"))).toMatch(/^Sep 10, 2:00\sPM$/);
   });
 
   it("asks for the bookings from now on at the time of the request", async () => {

@@ -1,6 +1,6 @@
 import type { NotificationSourceType, Prisma } from "@prisma/client";
 import { database } from "../../config/database.js";
-import { campusNow } from "../../utils/dateTime.js";
+import { campusNow, formatCampusTime } from "../../utils/dateTime.js";
 
 /** How far ahead of an assignment's due date a reminder is generated. */
 const ASSIGNMENT_DEADLINE_WINDOW_HOURS = 24;
@@ -64,7 +64,7 @@ async function checkAssignmentDeadlines(now: Date): Promise<{ checked: number; c
     const pendingUserIds = [...enrolledUserIds].filter((userId) => !submitted.has(userId));
     if (!pendingUserIds.length) continue;
 
-    const message = `"${assignment.title}" is due ${assignment.dueAt.toISOString()}.`;
+    const message = `"${assignment.title}" is due ${formatCampusTime(assignment.dueAt)}.`;
     const alreadyNotified = await usersAlreadyNotified("ASSIGNMENT", assignment.id, message);
     const rows: Prisma.NotificationCreateManyInput[] = pendingUserIds
       .filter((userId) => !alreadyNotified.has(userId))
@@ -95,7 +95,7 @@ async function checkEventsStartingSoon(now: Date): Promise<{ checked: number; cr
     const registeredUserIds = [...new Set(event.registrations.map((r) => r.userId))];
     if (!registeredUserIds.length) continue;
 
-    const message = `"${event.name}" starts at ${event.startsAt.toISOString()} in ${event.venueLabel}.`;
+    const message = `"${event.name}" starts ${formatCampusTime(event.startsAt)} in ${event.venueLabel}.`;
     const alreadyNotified = await usersAlreadyNotified("EVENT", event.id, message);
     const rows: Prisma.NotificationCreateManyInput[] = registeredUserIds
       .filter((userId) => !alreadyNotified.has(userId))
@@ -124,7 +124,7 @@ async function checkAnnouncementsExpiring(now: Date): Promise<{ checked: number;
   const users = await database.user.findMany({ select: { id: true } });
   let created = 0;
   for (const announcement of announcements) {
-    const message = `Reminder: "${announcement.title}" expires ${announcement.expiresAt!.toISOString()}.`;
+    const message = `Reminder: "${announcement.title}" expires ${formatCampusTime(announcement.expiresAt!)}.`;
     const alreadyNotified = await usersAlreadyNotified("ANNOUNCEMENT", announcement.id, message);
     const rows: Prisma.NotificationCreateManyInput[] = users
       .filter((user) => !alreadyNotified.has(user.id))
