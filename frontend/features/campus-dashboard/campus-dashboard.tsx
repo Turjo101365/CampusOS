@@ -49,7 +49,7 @@ export function CampusDashboard() {
   else if (isLoading) content = <LoadingState />;
   else if (error) content = <ErrorState message={error} onRetry={() => void refresh()} />;
   else if (activeView === "overview") content = <CampusOverview data={data} onViewChange={setActiveView} onRequestPlan={requestStudyPlan} />;
-  else if (activeView === "schedule") content = <section className="glass-surface rounded-xl p-6"><ScheduleList schedules={data.schedules} onMutated={() => void refresh()} /></section>;
+  else if (activeView === "schedule") content = <section className="glass-surface rounded-xl p-6"><ScheduleList schedules={data.schedules} deadlines={data.assignments} onMutated={() => void refresh()} /></section>;
   else if (activeView === "rooms") content = <RoomsGrid rooms={data.rooms} onMutated={() => void refresh()} />;
   else if (activeView === "events") content = <EventsList events={data.events} onMutated={() => void refresh()} />;
   else if (activeView === "assignments") content = <AssignmentsList assignments={data.assignments} onMutated={() => void refresh()} />;

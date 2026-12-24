@@ -3,17 +3,26 @@
 import { Clock3, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, ApiClientError } from "../../services/api";
-import type { Schedule } from "../../types/api";
+import type { Assignment, Schedule } from "../../types/api";
 import { formatTime, titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
+import { CalendarDownload } from "./calendar-download";
 import { ScheduleForm } from "./schedule-form";
 
 type FormState = { mode: "create" } | { mode: "edit"; schedule: Schedule };
 
-export function ScheduleList({ schedules, compact = false, onMutated }: { schedules: Schedule[]; compact?: boolean; onMutated?: () => void }) {
+interface ScheduleListProps {
+  schedules: Schedule[];
+  /** Assignments whose deadline goes into the calendar file as well. */
+  deadlines?: Assignment[];
+  compact?: boolean;
+  onMutated?: () => void;
+}
+
+export function ScheduleList({ schedules, deadlines = [], compact = false, onMutated }: ScheduleListProps) {
   const [formState, setFormState] = useState<FormState | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Schedule | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -38,7 +47,8 @@ export function ScheduleList({ schedules, compact = false, onMutated }: { schedu
   return (
     <div className="space-y-4">
       {interactive && (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          {schedules.length > 0 && <CalendarDownload schedules={schedules} assignments={deadlines} />}
           <Button type="button" size="sm" onClick={() => setFormState({ mode: "create" })}>
             <Plus className="size-4" /> Add class
           </Button>
