@@ -6,6 +6,7 @@ import { roomsService } from "../modules/rooms/rooms.service.js";
 import { scheduleService } from "../modules/schedule/schedule.service.js";
 import { AppError } from "../utils/AppError.js";
 import { createActionProposal } from "./actionProposals.js";
+import { campusNow } from "../utils/dateTime.js";
 
 export const campusTools = [
   {
@@ -239,7 +240,7 @@ export async function executeCampusTool(name: string, rawArguments: unknown, cur
       const args = assignmentArguments.parse(rawArguments);
       return assignmentsService.list({
         userId: args.userId ?? currentUserId,
-        from: args.from ?? new Date().toISOString(),
+        from: args.from ?? campusNow().toISOString(),
         dueBefore: args.dueBefore ?? undefined,
         status: args.status ?? undefined
       });

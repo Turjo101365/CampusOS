@@ -1,12 +1,13 @@
 import { database } from "../../config/database.js";
 import type { AnnouncementInput, AnnouncementListQuery, AnnouncementUpdateInput } from "./announcements.validation.js";
+import { campusNow } from "../../utils/dateTime.js";
 
 export const announcementsModel = {
   findMany(query: AnnouncementListQuery = {}) {
     return database.announcement.findMany({
       where: {
         priority: query.priority,
-        ...(query.activeOnly ? { OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }] } : {})
+        ...(query.activeOnly ? { OR: [{ expiresAt: null }, { expiresAt: { gte: campusNow() } }] } : {})
       },
       orderBy: [{ priority: "desc" }, { publishedAt: "desc" }]
     });
