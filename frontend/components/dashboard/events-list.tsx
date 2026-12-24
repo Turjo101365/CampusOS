@@ -2,6 +2,7 @@
 
 import { Calendar, CheckCircle2, MapPin, Pencil, Plus, Trash2, UserCheck, UserMinus, Users } from "lucide-react";
 import { useState } from "react";
+import { useDelete } from "../../hooks/useDelete";
 import { api, ApiClientError } from "../../services/api";
 import type { CampusEvent } from "../../types/api";
 import { campusNow, formatCampusDateTime, titleCase } from "../../utils/format";
@@ -15,9 +16,7 @@ type FormState = { mode: "create" } | { mode: "edit"; event: CampusEvent };
 
 export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMutated: () => void }) {
   const [formState, setFormState] = useState<FormState | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<CampusEvent | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useDelete<CampusEvent>(api.deleteEvent, "Could not delete this event.", onMutated);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -55,21 +54,6 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
       });
     } finally {
       setCancellingId(null);
-    }
-  }
-
-  async function handleDelete(): Promise<void> {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setDeleteError(null);
-    try {
-      await api.deleteEvent(pendingDelete.id);
-      setPendingDelete(null);
-      onMutated();
-    } catch (error) {
-      setDeleteError(error instanceof ApiClientError ? error.message : "Could not delete this event.");
-    } finally {
-      setIsDeleting(false);
     }
   }
 
@@ -153,7 +137,7 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
                     <Button type="button" variant="ghost" size="sm" onClick={() => setFormState({ mode: "edit", event })}>
                       <Pencil className="size-3.5" /> Edit
                     </Button>
-                    <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => setPendingDelete(event)}>
+                    <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => deletion.ask(event)}>
                       <Trash2 className="size-3.5" /> Delete
                     </Button>
                   </div>
@@ -174,13 +158,13 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
       )}
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(open) => { if (!open) { setPendingDelete(null); setDeleteError(null); } }}
-        title={`Delete "${pendingDelete?.name ?? ""}"?`}
+        open={deletion.pending !== null}
+        onOpenChange={(open) => { if (!open) deletion.cancel(); }}
+        title={`Delete "${deletion.pending?.name ?? ""}"?`}
         description="This permanently removes the event and its registrations. This cannot be undone."
-        error={deleteError}
-        isLoading={isDeleting}
-        onConfirm={() => void handleDelete()}
+        error={deletion.error}
+        isLoading={deletion.isDeleting}
+        onConfirm={() => void deletion.confirm()}
       />
     </div>
   );

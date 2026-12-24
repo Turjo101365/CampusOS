@@ -2,7 +2,8 @@
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { api, ApiClientError } from "../../services/api";
+import { useDelete } from "../../hooks/useDelete";
+import { api } from "../../services/api";
 import type { Announcement } from "../../types/api";
 import { formatDateTime, titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
@@ -15,24 +16,7 @@ type FormState = { mode: "create" } | { mode: "edit"; announcement: Announcement
 
 export function AnnouncementsList({ announcements, onMutated }: { announcements: Announcement[]; onMutated: () => void }) {
   const [formState, setFormState] = useState<FormState | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Announcement | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  async function handleDelete(): Promise<void> {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setDeleteError(null);
-    try {
-      await api.deleteAnnouncement(pendingDelete.id);
-      setPendingDelete(null);
-      onMutated();
-    } catch (error) {
-      setDeleteError(error instanceof ApiClientError ? error.message : "Could not delete this announcement.");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
+  const deletion = useDelete<Announcement>(api.deleteAnnouncement, "Could not delete this announcement.", onMutated);
 
   return (
     <div className="space-y-4">
@@ -58,7 +42,7 @@ export function AnnouncementsList({ announcements, onMutated }: { announcements:
                 <Button type="button" variant="ghost" size="sm" onClick={() => setFormState({ mode: "edit", announcement: item })}>
                   <Pencil className="size-3.5" /> Edit
                 </Button>
-                <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => setPendingDelete(item)}>
+                <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => deletion.ask(item)}>
                   <Trash2 className="size-3.5" /> Delete
                 </Button>
               </div>
@@ -77,13 +61,13 @@ export function AnnouncementsList({ announcements, onMutated }: { announcements:
       )}
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(open) => { if (!open) { setPendingDelete(null); setDeleteError(null); } }}
-        title={`Delete "${pendingDelete?.title ?? ""}"?`}
+        open={deletion.pending !== null}
+        onOpenChange={(open) => { if (!open) deletion.cancel(); }}
+        title={`Delete "${deletion.pending?.title ?? ""}"?`}
         description="This permanently removes the announcement. This cannot be undone."
-        error={deleteError}
-        isLoading={isDeleting}
-        onConfirm={() => void handleDelete()}
+        error={deletion.error}
+        isLoading={deletion.isDeleting}
+        onConfirm={() => void deletion.confirm()}
       />
     </div>
   );
