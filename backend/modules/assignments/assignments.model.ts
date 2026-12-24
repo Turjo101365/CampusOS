@@ -2,6 +2,13 @@ import type { AssignmentStatus, Prisma } from "@prisma/client";
 import { database } from "../../config/database.js";
 import type { AssignmentInput, AssignmentListQuery, AssignmentUpdateInput } from "./assignments.validation.js";
 
+/** Work that was never started has no submission row, so "pending" means: no submission with another status. */
+function submissionFilter({ status, userId }: AssignmentListQuery): Prisma.AssignmentSubmissionListRelationFilter | undefined {
+  if (!status) return undefined;
+  const user = userId ? { user: { externalId: userId } } : {};
+  return status === "PENDING" ? { none: { status: { not: "PENDING" }, ...user } } : { some: { status, ...user } };
+}
+
 export const assignmentsModel = {
   findMany(query: AssignmentListQuery = {}) {
     const include = {
@@ -13,9 +20,7 @@ export const assignmentsModel = {
         dueAt: query.from || query.dueBefore
           ? { gte: query.from ? new Date(query.from) : undefined, lte: query.dueBefore ? new Date(query.dueBefore) : undefined }
           : undefined,
-        submissions: query.status
-          ? { some: { status: query.status, ...(query.userId ? { user: { externalId: query.userId } } : {}) } }
-          : undefined
+        submissions: submissionFilter(query)
       },
       include,
       orderBy: { dueAt: "asc" }
