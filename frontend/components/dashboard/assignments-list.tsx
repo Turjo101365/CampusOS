@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api, ApiClientError } from "../../services/api";
 import type { Assignment } from "../../types/api";
 import { assignmentState } from "../../utils/assignments";
-import { formatDateTime } from "../../utils/format";
+import { formatCampusDateTime } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
@@ -90,7 +90,7 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
                   <Badge className="w-fit">{item.course.code}</Badge>
                   <div>
                     <h3 className="font-semibold">{item.title}</h3>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 className="size-4" />Due {formatDateTime(item.dueAt)} · {item.marks} marks</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 className="size-4" />Due {formatCampusDateTime(item.dueAt)} · {item.marks} marks</p>
                   </div>
                   <div className="flex flex-col items-start gap-1.5 sm:items-end">
                     <div className="flex items-center gap-1.5">

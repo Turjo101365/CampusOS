@@ -3,7 +3,7 @@
 import { AlarmClock, CalendarRange, ClipboardList, Sparkles } from "lucide-react";
 import type { DashboardData } from "../../types/api";
 import { formatClock, useTodayIntelligence } from "../../hooks/useTodayIntelligence";
-import { formatDateTime } from "../../utils/format";
+import { formatCampusDateTime } from "../../utils/format";
 
 const greetingFor = (hour: number): string => {
   if (hour < 12) return "Good morning";
@@ -29,13 +29,13 @@ export function DashboardHero({ data, userName }: { data: DashboardData; userNam
       label: "Upcoming deadline",
       icon: ClipboardList,
       value: intelligence.nextDeadline ? intelligence.nextDeadline.course.code : "—",
-      detail: intelligence.nextDeadline ? `Due ${formatDateTime(intelligence.nextDeadline.dueAt)}` : "Nothing due soon"
+      detail: intelligence.nextDeadline ? `Due ${formatCampusDateTime(intelligence.nextDeadline.dueAt)}` : "Nothing due soon"
     },
     {
       label: "Campus events",
       icon: Sparkles,
       value: intelligence.nextEvent ? intelligence.nextEvent.name : "—",
-      detail: intelligence.nextEvent ? formatDateTime(intelligence.nextEvent.startsAt) : "Nothing scheduled",
+      detail: intelligence.nextEvent ? formatCampusDateTime(intelligence.nextEvent.startsAt) : "Nothing scheduled",
       isTitle: true
     },
     {

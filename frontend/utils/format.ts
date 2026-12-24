@@ -2,8 +2,18 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-BD", {
   month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka"
 });
 
+const campusFormatter = new Intl.DateTimeFormat("en-BD", {
+  month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC"
+});
+
+/** A moment in time, such as when a notification was sent. */
 export function formatDateTime(value: string): string {
   return dateTimeFormatter.format(new Date(value));
+}
+
+/** A time on the campus clock: classes, events, bookings and deadlines hold it in their UTC fields. */
+export function formatCampusDateTime(value: string): string {
+  return campusFormatter.format(new Date(value));
 }
 
 export function formatTime(value: string): string {
