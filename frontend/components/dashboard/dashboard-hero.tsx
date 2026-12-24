@@ -2,7 +2,8 @@
 
 import { AlarmClock, CalendarRange, ClipboardList, Sparkles } from "lucide-react";
 import type { DashboardData } from "../../types/api";
-import { formatClock, useTodayIntelligence } from "../../hooks/useTodayIntelligence";
+import { useTodayIntelligence } from "../../hooks/useTodayIntelligence";
+import { formatClock } from "../../utils/todayIntelligence";
 import { formatCampusDateTime } from "../../utils/format";
 
 const greetingFor = (hour: number): string => {
@@ -13,7 +14,7 @@ const greetingFor = (hour: number): string => {
 
 export function DashboardHero({ data, userName }: { data: DashboardData; userName: string }) {
   const intelligence = useTodayIntelligence(data);
-  const greeting = greetingFor(intelligence.now.getHours());
+  const greeting = greetingFor(intelligence.now.getUTCHours());
   const firstName = userName.split(" ")[0];
 
   const widgets = [

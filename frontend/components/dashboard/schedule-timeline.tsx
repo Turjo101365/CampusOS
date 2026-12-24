@@ -2,8 +2,8 @@
 
 import { CalendarClock, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
-import type { TodayIntelligence } from "../../hooks/useTodayIntelligence";
-import { formatClock } from "../../hooks/useTodayIntelligence";
+import type { TodayIntelligence } from "../../utils/todayIntelligence";
+import { formatClock } from "../../utils/todayIntelligence";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
 

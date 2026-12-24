@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Sparkles } from "lucide-react";
-import type { TodayIntelligence } from "../../hooks/useTodayIntelligence";
+import type { TodayIntelligence } from "../../utils/todayIntelligence";
 import { Button } from "../shared/ui/button";
 
 export function AiPlanner({ intelligence, onRequestPlan }: { intelligence: TodayIntelligence; onRequestPlan: (prompt: string) => void }) {
