@@ -4,7 +4,7 @@ import { Calendar, CheckCircle2, MapPin, Pencil, Plus, Trash2, UserCheck, UserMi
 import { useState } from "react";
 import { api, ApiClientError } from "../../services/api";
 import type { CampusEvent } from "../../types/api";
-import { formatDateTime, titleCase } from "../../utils/format";
+import { campusNow, formatCampusDateTime, titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
@@ -100,7 +100,7 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
         <div className="grid gap-3 lg:grid-cols-2">
           {events.map((event) => {
             const isRegistered = (event.registrations?.length ?? 0) > 0;
-            const isUpcoming = event.status === "UPCOMING" && new Date(event.startsAt) > new Date();
+            const isUpcoming = event.status === "UPCOMING" && new Date(event.startsAt) > campusNow();
             const isFull = event._count.registrations >= event.capacity;
 
             return (
@@ -111,7 +111,7 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{event.description}</p>
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                  <span className="flex items-center gap-1.5"><Calendar className="size-4 text-muted-foreground" />{formatDateTime(event.startsAt)}</span>
+                  <span className="flex items-center gap-1.5"><Calendar className="size-4 text-muted-foreground" />{formatCampusDateTime(event.startsAt)}</span>
                   <span className="flex items-center gap-1.5"><MapPin className="size-4 text-muted-foreground" />{event.venueLabel}</span>
                   <span className="flex items-center gap-1.5"><Users className="size-4 text-muted-foreground" />{event._count.registrations}/{event.capacity}</span>
                 </div>

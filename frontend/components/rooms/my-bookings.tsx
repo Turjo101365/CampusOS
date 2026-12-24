@@ -4,7 +4,7 @@ import { CalendarClock, MapPin, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiClientError } from "../../services/api";
 import type { RoomBookingSummary } from "../../types/api";
-import { formatDateTime } from "../../utils/format";
+import { formatCampusDateTime } from "../../utils/format";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
 
@@ -61,7 +61,7 @@ export function MyRoomBookings({ refreshKey }: { refreshKey: number }) {
                   <MapPin className="size-3.5 text-muted-foreground" aria-hidden="true" /> Room {booking.room.number}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {formatDateTime(booking.startsAt)} – {formatDateTime(booking.endsAt)} · {booking.purpose}
+                  {formatCampusDateTime(booking.startsAt)} – {formatCampusDateTime(booking.endsAt)} · {booking.purpose}
                 </p>
               </div>
               <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => setPendingCancel(booking)}>
