@@ -2,7 +2,8 @@
 
 import { CalendarCheck2, Monitor, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useState } from "react";
-import { api, ApiClientError } from "../../services/api";
+import { useDelete } from "../../hooks/useDelete";
+import { api } from "../../services/api";
 import type { Room } from "../../types/api";
 import { titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
@@ -18,25 +19,8 @@ type FormState = { mode: "create" } | { mode: "edit"; room: Room };
 export function RoomsGrid({ rooms, onMutated }: { rooms: Room[]; onMutated: () => void }) {
   const [formState, setFormState] = useState<FormState | null>(null);
   const [bookingRoom, setBookingRoom] = useState<Room | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Room | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useDelete<Room>(api.deleteRoom, "Could not delete this room.", onMutated);
   const [bookingsVersion, setBookingsVersion] = useState(0);
-
-  async function handleDelete(): Promise<void> {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setDeleteError(null);
-    try {
-      await api.deleteRoom(pendingDelete.id);
-      setPendingDelete(null);
-      onMutated();
-    } catch (error) {
-      setDeleteError(error instanceof ApiClientError ? error.message : "Could not delete this room.");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -84,7 +68,7 @@ export function RoomsGrid({ rooms, onMutated }: { rooms: Room[]; onMutated: () =
                   <Button type="button" variant="ghost" size="sm" onClick={() => setFormState({ mode: "edit", room })}>
                     <Pencil className="size-3.5" /> Edit
                   </Button>
-                  <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => setPendingDelete(room)}>
+                  <Button type="button" variant="ghost" size="sm" className="text-destructive hover:bg-red-50" onClick={() => deletion.ask(room)}>
                     <Trash2 className="size-3.5" /> Delete
                   </Button>
                 </div>
@@ -116,13 +100,13 @@ export function RoomsGrid({ rooms, onMutated }: { rooms: Room[]; onMutated: () =
       )}
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(open) => { if (!open) { setPendingDelete(null); setDeleteError(null); } }}
-        title={`Delete room ${pendingDelete?.number ?? ""}?`}
+        open={deletion.pending !== null}
+        onOpenChange={(open) => { if (!open) deletion.cancel(); }}
+        title={`Delete room ${deletion.pending?.number ?? ""}?`}
         description="This permanently removes the room and its bookings. This cannot be undone."
-        error={deleteError}
-        isLoading={isDeleting}
-        onConfirm={() => void handleDelete()}
+        error={deletion.error}
+        isLoading={deletion.isDeleting}
+        onConfirm={() => void deletion.confirm()}
       />
     </div>
   );

@@ -2,7 +2,8 @@
 
 import { Clock3, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { api, ApiClientError } from "../../services/api";
+import { useDelete } from "../../hooks/useDelete";
+import { api } from "../../services/api";
 import type { Assignment, Schedule } from "../../types/api";
 import { formatTime, titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
@@ -24,25 +25,8 @@ interface ScheduleListProps {
 
 export function ScheduleList({ schedules, deadlines = [], compact = false, onMutated }: ScheduleListProps) {
   const [formState, setFormState] = useState<FormState | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Schedule | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useDelete<Schedule>(api.deleteSchedule, "Could not delete this class.", onMutated);
   const interactive = !compact && !!onMutated;
-
-  async function handleDelete(): Promise<void> {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setDeleteError(null);
-    try {
-      await api.deleteSchedule(pendingDelete.id);
-      setPendingDelete(null);
-      onMutated?.();
-    } catch (error) {
-      setDeleteError(error instanceof ApiClientError ? error.message : "Could not delete this class.");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -73,7 +57,7 @@ export function ScheduleList({ schedules, deadlines = [], compact = false, onMut
               {interactive && (
                 <div className="flex justify-end gap-1">
                   <Button type="button" variant="ghost" size="icon" aria-label="Edit class" onClick={() => setFormState({ mode: "edit", schedule: item })}><Pencil className="size-3.5" /></Button>
-                  <Button type="button" variant="ghost" size="icon" aria-label="Delete class" className="text-destructive hover:bg-red-50" onClick={() => setPendingDelete(item)}><Trash2 className="size-3.5" /></Button>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Delete class" className="text-destructive hover:bg-red-50" onClick={() => deletion.ask(item)}><Trash2 className="size-3.5" /></Button>
                 </div>
               )}
             </article>
@@ -92,13 +76,13 @@ export function ScheduleList({ schedules, deadlines = [], compact = false, onMut
 
       {interactive && (
         <ConfirmDialog
-          open={pendingDelete !== null}
-          onOpenChange={(open) => { if (!open) { setPendingDelete(null); setDeleteError(null); } }}
-          title={`Delete ${pendingDelete?.course.code ?? "this"} class?`}
+          open={deletion.pending !== null}
+          onOpenChange={(open) => { if (!open) deletion.cancel(); }}
+          title={`Delete ${deletion.pending?.course.code ?? "this"} class?`}
           description="This permanently removes the class from the schedule. This cannot be undone."
-          error={deleteError}
-          isLoading={isDeleting}
-          onConfirm={() => void handleDelete()}
+          error={deletion.error}
+          isLoading={deletion.isDeleting}
+          onConfirm={() => void deletion.confirm()}
         />
       )}
     </div>
