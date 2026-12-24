@@ -3,11 +3,13 @@
 import { Check, Clock3, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useDelete } from "../../hooks/useDelete";
-import { api, ApiClientError } from "../../services/api";
+import { useFeedback } from "../../hooks/useFeedback";
+import { api } from "../../services/api";
 import type { Assignment } from "../../types/api";
 import { assignmentState, filterAssignments, type AssignmentFilter } from "../../utils/assignments";
 import { formatCampusDateTime } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
+import { FeedbackMessage } from "../shared/feedback-message";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
@@ -23,40 +25,17 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
   const [formState, setFormState] = useState<FormState | null>(null);
   const deletion = useDelete<Assignment>(api.deleteAssignment, "Could not delete this assignment.", onMutated);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const { feedback, run } = useFeedback();
 
   async function handleStatusUpdate(assignmentId: string, status: "PENDING" | "IN_PROGRESS" | "SUBMITTED"): Promise<void> {
     setUpdatingId(assignmentId);
-    setFeedback(null);
-    try {
-      const receipt = await api.updateAssignmentStatus(assignmentId, status);
-      setFeedback({ type: "success", message: receipt.message });
-      onMutated();
-      setTimeout(() => setFeedback(null), 4000);
-    } catch (error) {
-      setFeedback({
-        type: "error",
-        message: error instanceof ApiClientError ? error.message : "Could not update assignment status."
-      });
-    } finally {
-      setUpdatingId(null);
-    }
+    if (await run(() => api.updateAssignmentStatus(assignmentId, status), "Could not update assignment status.")) onMutated();
+    setUpdatingId(null);
   }
 
   return (
     <div className="space-y-4">
-      {feedback && (
-        <div
-          className={`rounded-lg p-3 text-sm font-medium ${
-            feedback.type === "success"
-              ? "border border-success/20 bg-success/5 text-success"
-              : "border border-destructive/20 bg-destructive/5 text-destructive"
-          }`}
-          role="alert"
-        >
-          {feedback.message}
-        </div>
-      )}
+      <FeedbackMessage feedback={feedback} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <AssignmentFilters assignments={assignments} value={filter} onChange={setFilter} />

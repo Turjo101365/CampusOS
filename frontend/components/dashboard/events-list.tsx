@@ -3,10 +3,12 @@
 import { Calendar, CheckCircle2, MapPin, Pencil, Plus, Trash2, UserCheck, UserMinus, Users } from "lucide-react";
 import { useState } from "react";
 import { useDelete } from "../../hooks/useDelete";
-import { api, ApiClientError } from "../../services/api";
+import { useFeedback } from "../../hooks/useFeedback";
+import { api } from "../../services/api";
 import type { CampusEvent } from "../../types/api";
 import { campusNow, formatCampusDateTime, titleCase } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
+import { FeedbackMessage } from "../shared/feedback-message";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
@@ -19,58 +21,23 @@ export function EventsList({ events, onMutated }: { events: CampusEvent[]; onMut
   const deletion = useDelete<CampusEvent>(api.deleteEvent, "Could not delete this event.", onMutated);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const { feedback, run } = useFeedback();
 
   async function handleRegister(event: CampusEvent): Promise<void> {
     setRegisteringId(event.id);
-    setFeedback(null);
-    try {
-      const receipt = await api.registerEvent(event.id);
-      setFeedback({ type: "success", message: receipt.message });
-      onMutated();
-      setTimeout(() => setFeedback(null), 4000);
-    } catch (error) {
-      setFeedback({
-        type: "error",
-        message: error instanceof ApiClientError ? error.message : "Could not register for this event."
-      });
-    } finally {
-      setRegisteringId(null);
-    }
+    if (await run(() => api.registerEvent(event.id), "Could not register for this event.")) onMutated();
+    setRegisteringId(null);
   }
 
   async function handleCancelRegistration(event: CampusEvent): Promise<void> {
     setCancellingId(event.id);
-    setFeedback(null);
-    try {
-      const receipt = await api.cancelEventRegistration(event.id);
-      setFeedback({ type: "success", message: receipt.message });
-      onMutated();
-      setTimeout(() => setFeedback(null), 4000);
-    } catch (error) {
-      setFeedback({
-        type: "error",
-        message: error instanceof ApiClientError ? error.message : "Could not cancel this registration."
-      });
-    } finally {
-      setCancellingId(null);
-    }
+    if (await run(() => api.cancelEventRegistration(event.id), "Could not cancel this registration.")) onMutated();
+    setCancellingId(null);
   }
 
   return (
     <div className="space-y-4">
-      {feedback && (
-        <div
-          className={`rounded-lg p-3 text-sm font-medium ${
-            feedback.type === "success"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border border-red-200 bg-red-50 text-red-800"
-          }`}
-          role="alert"
-        >
-          {feedback.message}
-        </div>
-      )}
+      <FeedbackMessage feedback={feedback} />
 
       <div className="flex justify-end">
         <Button type="button" size="sm" onClick={() => setFormState({ mode: "create" })}>
