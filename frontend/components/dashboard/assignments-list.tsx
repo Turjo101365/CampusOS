@@ -2,6 +2,7 @@
 
 import { Check, Clock3, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useDelete } from "../../hooks/useDelete";
 import { api, ApiClientError } from "../../services/api";
 import type { Assignment } from "../../types/api";
 import { assignmentState, filterAssignments, type AssignmentFilter } from "../../utils/assignments";
@@ -20,9 +21,7 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
   const [filter, setFilter] = useState<AssignmentFilter>("ALL");
   const visible = filterAssignments(assignments, filter);
   const [formState, setFormState] = useState<FormState | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Assignment | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useDelete<Assignment>(api.deleteAssignment, "Could not delete this assignment.", onMutated);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -41,21 +40,6 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
       });
     } finally {
       setUpdatingId(null);
-    }
-  }
-
-  async function handleDelete(): Promise<void> {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setDeleteError(null);
-    try {
-      await api.deleteAssignment(pendingDelete.id);
-      setPendingDelete(null);
-      onMutated();
-    } catch (error) {
-      setDeleteError(error instanceof ApiClientError ? error.message : "Could not delete this assignment.");
-    } finally {
-      setIsDeleting(false);
     }
   }
 
@@ -150,7 +134,7 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
                   </div>
                   <div className="flex justify-end gap-1">
                     <Button type="button" variant="ghost" size="icon" aria-label="Edit assignment" onClick={() => setFormState({ mode: "edit", assignment: item })}><Pencil className="size-3.5" /></Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Delete assignment" className="text-destructive hover:bg-red-50" onClick={() => setPendingDelete(item)}><Trash2 className="size-3.5" /></Button>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Delete assignment" className="text-destructive hover:bg-red-50" onClick={() => deletion.ask(item)}><Trash2 className="size-3.5" /></Button>
                   </div>
                 </article>
               );
@@ -169,13 +153,13 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
       )}
 
       <ConfirmDialog
-        open={pendingDelete !== null}
-        onOpenChange={(open) => { if (!open) { setPendingDelete(null); setDeleteError(null); } }}
-        title={`Delete "${pendingDelete?.title ?? ""}"?`}
+        open={deletion.pending !== null}
+        onOpenChange={(open) => { if (!open) deletion.cancel(); }}
+        title={`Delete "${deletion.pending?.title ?? ""}"?`}
         description="This permanently removes the assignment and its submissions. This cannot be undone."
-        error={deleteError}
-        isLoading={isDeleting}
-        onConfirm={() => void handleDelete()}
+        error={deletion.error}
+        isLoading={deletion.isDeleting}
+        onConfirm={() => void deletion.confirm()}
       />
     </div>
   );
