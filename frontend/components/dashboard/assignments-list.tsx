@@ -4,18 +4,21 @@ import { Check, Clock3, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, ApiClientError } from "../../services/api";
 import type { Assignment } from "../../types/api";
-import { assignmentState } from "../../utils/assignments";
+import { assignmentState, filterAssignments, type AssignmentFilter } from "../../utils/assignments";
 import { formatCampusDateTime } from "../../utils/format";
 import { EmptyState } from "../shared/data-state";
 import { Badge } from "../shared/ui/badge";
 import { Button } from "../shared/ui/button";
 import { ConfirmDialog } from "../shared/ui/confirm-dialog";
+import { AssignmentFilters } from "../assignments/assignment-filters";
 import { AssignmentForm } from "../assignments/assignment-form";
 import { AssignmentStatus } from "../assignments/assignment-status";
 
 type FormState = { mode: "create" } | { mode: "edit"; assignment: Assignment };
 
 export function AssignmentsList({ assignments, onMutated }: { assignments: Assignment[]; onMutated: () => void }) {
+  const [filter, setFilter] = useState<AssignmentFilter>("ALL");
+  const visible = filterAssignments(assignments, filter);
   const [formState, setFormState] = useState<FormState | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Assignment | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -71,18 +74,19 @@ export function AssignmentsList({ assignments, onMutated }: { assignments: Assig
         </div>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <AssignmentFilters assignments={assignments} value={filter} onChange={setFilter} />
         <Button type="button" size="sm" onClick={() => setFormState({ mode: "create" })}>
           <Plus className="size-4" /> Add assignment
         </Button>
       </div>
 
-      {assignments.length === 0 ? (
-        <EmptyState label="No assignments due" />
+      {visible.length === 0 ? (
+        <EmptyState label={filter === "ALL" ? "No assignments due" : "No assignments in this view"} />
       ) : (
         <div className="overflow-hidden rounded-lg border bg-card">
           <div className="divide-y">
-            {assignments.map((item) => {
+            {visible.map((item) => {
               const status = assignmentState(item);
               const isUpdating = updatingId === item.id;
 
