@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignmentState } from "../../frontend/utils/assignments";
+import { assignmentState, filterAssignments } from "../../frontend/utils/assignments";
 
 const now = new Date("2026-09-08T12:00:00.000Z");
 const item = (status?: string, dueAt = "2026-09-09T23:59:00.000Z") => ({
@@ -21,5 +21,16 @@ describe("assignmentState", () => {
   it("treats an assignment without a submission as pending", () => {
     expect(assignmentState(item(), now)).toBe("PENDING");
     expect(assignmentState(item("IN_PROGRESS"), now)).toBe("IN_PROGRESS");
+  });
+});
+
+describe("filterAssignments", () => {
+  const list = [item(), item("IN_PROGRESS"), item("GRADED"), item(undefined, "2026-09-01T00:00:00.000Z")];
+
+  it("puts every assignment in exactly one group", () => {
+    expect(filterAssignments(list, "OPEN", now)).toEqual([list[0], list[1]]);
+    expect(filterAssignments(list, "OVERDUE", now)).toEqual([list[3]]);
+    expect(filterAssignments(list, "DONE", now)).toEqual([list[2]]);
+    expect(filterAssignments(list, "ALL", now)).toHaveLength(4);
   });
 });

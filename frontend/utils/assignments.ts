@@ -10,3 +10,22 @@ export function assignmentState(assignment: Pick<Assignment, "dueAt" | "submissi
   if (new Date(assignment.dueAt) <= now) return "OVERDUE";
   return status === "IN_PROGRESS" ? "IN_PROGRESS" : "PENDING";
 }
+
+export type AssignmentFilter = "ALL" | "OPEN" | "OVERDUE" | "DONE";
+
+export const ASSIGNMENT_FILTERS: { value: AssignmentFilter; label: string }[] = [
+  { value: "ALL", label: "All" },
+  { value: "OPEN", label: "Open" },
+  { value: "OVERDUE", label: "Overdue" },
+  { value: "DONE", label: "Done" }
+];
+
+const FILTER_STATES: Record<Exclude<AssignmentFilter, "ALL">, AssignmentState[]> = {
+  OPEN: ["PENDING", "IN_PROGRESS"],
+  OVERDUE: ["OVERDUE"],
+  DONE: ["SUBMITTED", "GRADED"]
+};
+
+export function filterAssignments<T extends Pick<Assignment, "dueAt" | "submissions">>(list: T[], filter: AssignmentFilter, now: Date = campusNow()): T[] {
+  return filter === "ALL" ? list : list.filter((item) => FILTER_STATES[filter].includes(assignmentState(item, now)));
+}
